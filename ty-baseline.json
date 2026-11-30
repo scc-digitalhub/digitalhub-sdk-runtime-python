@@ -35,50 +35,6 @@
         "lineCount": 1
       }
     ],
-    "digitalhub_runtime_python/runtimes/runtime.py": [
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 49,
-        "endColumn": 53,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 43,
-        "endColumn": 47,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 49,
-        "endColumn": 56,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 66,
-        "endColumn": 73,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 75,
-        "endColumn": 82,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 34,
-        "endColumn": 41,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 50,
-        "endColumn": 65,
-        "lineCount": 1
-      }
-    ],
     "digitalhub_runtime_python/utils/configuration.py": [
       {
         "rule": "invalid-argument-type",

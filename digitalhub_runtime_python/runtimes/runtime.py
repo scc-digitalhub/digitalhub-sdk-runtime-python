@@ -4,11 +4,13 @@
 
 from __future__ import annotations
 
+import typing
 from collections.abc import Callable
 from typing import Any
 
 from digitalhub.plugins import Runtime
 from digitalhub.utils.logger.logger import get_logger
+from typing_extensions import TypeVar
 
 from digitalhub_runtime_python.utils.configuration import (
     import_function_from_source,
@@ -16,7 +18,14 @@ from digitalhub_runtime_python.utils.configuration import (
 from digitalhub_runtime_python.utils.inputs import compose_inputs
 from digitalhub_runtime_python.utils.outputs import build_new_status, collect_outputs
 
+if typing.TYPE_CHECKING:
+    from digitalhub.plugins import Run
+
+    from digitalhub_runtime_python.entities.run._base.spec import RunSpecPython
+
 logger = get_logger(__file__)
+
+PythonRunSpecT = TypeVar("PythonRunSpecT", bound="RunSpecPython", default="RunSpecPython")
 
 
 class RuntimePython(Runtime):
@@ -25,18 +34,26 @@ class RuntimePython(Runtime):
     """
 
 
-class RuntimePythonJob(Runtime):
+class RuntimePythonJob(Runtime[PythonRunSpecT]):
     """
     Runtime Python Job class.
+
+    Runtimes that execute Python code with another spec, as hydra does,
+    extend it with their spec: ``RuntimePythonJob[RunSpecHydraRunJob]``.
     """
 
     def __init__(self, project: str) -> None:
         super().__init__(project)
         self.runtime_dir = self._working_dir("runtime_python")
 
-    def run(self, run: dict) -> dict:
+    def run(self, run: Run[PythonRunSpecT]) -> dict:
         """
         Run function.
+
+        Parameters
+        ----------
+        run : Run
+            The run.
 
         Returns
         -------
@@ -47,15 +64,15 @@ class RuntimePythonJob(Runtime):
         self._validate_task(run)
 
         logger.info("Starting task.")
-        spec = run.get("spec")
-        project = run.get("project")
-        run_key = run.get("key")
+        spec = run.spec
+        project = run.project
+        run_key = run.key
 
         logger.info("Configuring execution.")
         fnc, wrapped = self._configure_execution(spec)
 
         logger.info("Composing function arguments.")
-        fnc_args = self._compose_args(fnc, spec, project)
+        fnc_args = self._compose_args(fnc, spec, project, run.local_execution())
 
         logger.info("Executing run.")
         if wrapped:
@@ -76,13 +93,13 @@ class RuntimePythonJob(Runtime):
     # Configuration
     ##############################
 
-    def _configure_execution(self, spec: dict) -> tuple[Callable, bool]:
+    def _configure_execution(self, spec: PythonRunSpecT) -> tuple[Callable, bool]:
         """
         Configure execution.
 
         Parameters
         ----------
-        spec : dict
+        spec : RunSpecPython
             Run spec.
 
         Returns
@@ -92,11 +109,11 @@ class RuntimePythonJob(Runtime):
         """
         fnc = import_function_from_source(
             self.runtime_dir,
-            spec.get("source", {}),
+            spec.source or {},
         )
         return fnc, hasattr(fnc, "__wrapped__")
 
-    def _compose_args(self, func: Callable, spec: dict, project: str) -> dict:
+    def _compose_args(self, func: Callable, spec: PythonRunSpecT, project: str, local_execution: bool) -> dict:
         """
         Collect inputs.
 
@@ -104,19 +121,20 @@ class RuntimePythonJob(Runtime):
         ----------
         func : Callable
             Function to execute.
-        spec : dict
+        spec : RunSpecPython
             Run specs.
         project : str
             Project name.
+        local_execution : bool
+            Whether the run executes locally.
 
         Returns
         -------
         dict
             Parameters.
         """
-        inputs = spec.get("inputs", {})
-        parameters = spec.get("parameters", {})
-        local_execution = spec.get("local_execution")
+        inputs = spec.inputs or {}
+        parameters = spec.parameters or {}
         return compose_inputs(inputs, parameters, local_execution, func, project)
 
     def _get_named_outputs(self, exec_result: Any) -> list[str]:
