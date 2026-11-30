@@ -64,7 +64,8 @@ def get_run_(project_name: str) -> RunBaseRun:
     try:
         ctx = get_context(project_name)
         proj = get_project(project_name)
-        return proj.get_run(ctx.run.key)
+        # The project returns the class of the kind as the base type.
+        return typing.cast("RunBaseRun", proj.get_run(ctx.run.key))
     except Exception as e:
         msg = f"Error during run collection. Exception: {e.__class__}. Error: {e.args}"
         logger.exception(msg)

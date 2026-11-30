@@ -156,8 +156,8 @@
     "digitalhub_runtime_python/utils/inputs.py": [
       {
         "rule": "missing-union-attribute",
-        "startColumn": 28,
-        "endColumn": 39,
+        "startColumn": 54,
+        "endColumn": 65,
         "lineCount": 1
       },
       {
