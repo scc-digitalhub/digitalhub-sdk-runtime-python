@@ -9,10 +9,10 @@ import typing
 from dataclasses import dataclass
 from typing import Any
 
+import digitalhub
 from digitalhub.context.api import get_context
 from digitalhub.entities.artifact.artifact.crud import log_artifact
 from digitalhub.entities.dataitem.table.crud import log_table
-from digitalhub.factory.registry import registry
 from digitalhub.plugins import Artifact, Dataitem, EntityKey, Model, Relationship, State
 from digitalhub.utils.exceptions import EntityNotExistsError
 from digitalhub.utils.logger.logger import get_logger
@@ -82,7 +82,7 @@ def _parse_UDF_outputs(outputs: list[str] | list[dict[str, Any]], results_len: i
             raise ValueError(f"Missing kind for logged output: {name}")
 
         try:
-            registry.get_shortcut(f"log_{kind}")
+            getattr(digitalhub, f"log_{kind}")
         except AttributeError as e:
             raise ValueError(f"Unsupported output kind: {kind}") from e
 
@@ -95,7 +95,7 @@ def _log_output(project_name: str, item: Any, output: OutputStruct) -> None:
     logger.info(f"Logging output {output.name}.")
     spec_kwargs = dict(output.kwargs or {})
     spec_kwargs["source"] = item
-    logger_function = registry.get_shortcut(f"log_{output.kind}")
+    logger_function = getattr(digitalhub, f"log_{output.kind}")
     logger_function(project=project_name, name=output.name, **spec_kwargs)
 
 

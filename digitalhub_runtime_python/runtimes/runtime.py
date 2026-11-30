@@ -7,7 +7,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from digitalhub.context.api import get_context
 from digitalhub.plugins import Runtime
 from digitalhub.utils.logger.logger import get_logger
 
@@ -33,9 +32,7 @@ class RuntimePythonJob(Runtime):
 
     def __init__(self, project: str) -> None:
         super().__init__(project)
-        ctx = get_context(self.project)
-        self.runtime_dir = ctx.root / "runtime_python"
-        self.runtime_dir.mkdir(parents=True, exist_ok=True)
+        self.runtime_dir = self._working_dir("runtime_python")
 
     def run(self, run: dict) -> dict:
         """
