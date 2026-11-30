@@ -55,7 +55,7 @@ def new_function_guardrail(
     if code is not None and code_src is not None:
         raise ValueError("Only one of 'code' or 'code_src' can be provided.")
 
-    return new_function(
+    function = new_function(
         project=project,
         name=name,
         kind=EntityKinds.FUNCTION_GUARDRAIL.value,
@@ -76,3 +76,4 @@ def new_function_guardrail(
         requirements=requirements,
         processing_mode=processing_mode,
     )
+    return typing.cast("FunctionPython", function)

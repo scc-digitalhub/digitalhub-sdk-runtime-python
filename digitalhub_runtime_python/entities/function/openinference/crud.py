@@ -58,7 +58,7 @@ def new_function_openinference(
     if code is not None and code_src is not None:
         raise ValueError("Only one of 'code' or 'code_src' can be provided.")
 
-    return new_function(
+    function = new_function(
         project=project,
         name=name,
         kind=EntityKinds.FUNCTION_OPENINFERENCE.value,
@@ -81,3 +81,4 @@ def new_function_openinference(
         inputs=inputs,
         outputs=outputs,
     )
+    return typing.cast("FunctionPython", function)
