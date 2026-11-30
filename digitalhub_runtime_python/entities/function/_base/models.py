@@ -36,5 +36,5 @@ class PythonSourceCode(HandlerSourceCode):
 
     DEFAULT_LANG: ClassVar[str | None] = "python"
     REQUIRE_HANDLER: ClassVar[bool] = True
-    lang: Lang = Field(default=Lang.PYTHON.value)
+    lang: Lang = Field(default=Lang.PYTHON, validate_default=True)
     init_function: str | None = None

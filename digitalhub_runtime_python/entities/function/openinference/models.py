@@ -42,5 +42,5 @@ class TensorSpec(BaseModel):
     shape: list[int] = Field(default_factory=list)
     "Tensor shape."
 
-    datatype: TensorDatatype = Field(default=TensorDatatype.FP32.value)
+    datatype: TensorDatatype = Field(default=TensorDatatype.FP32, validate_default=True)
     "Tensor data type."
