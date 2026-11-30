@@ -26,6 +26,7 @@ dependencies = [
     "digitalhub[full]>=0.16.0, <0.17",
     "nuclio-sdk",
     "msgpack",
+    "typing-extensions>=4.4",
 ]
 
 [project.optional-dependencies]

@@ -4,28 +4,20 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from digitalhub.plugins import ExecutableBuildMixin, Function, SourceEntityMixin, parse_requirements
 from digitalhub.utils.file_utils import eval_py_type
 from digitalhub.utils.generic_utils import decode_base64_string
 from digitalhub.utils.io_utils import write_text
 from pydantic import BaseModel
 
+from digitalhub_runtime_python.entities.function._base.spec import FunctionBaseSpec
 from digitalhub_runtime_python.entities.function._base.utils import get_current_python_version
 
-if TYPE_CHECKING:
-    from digitalhub_runtime_python.entities.function._base.spec import FunctionBaseSpec
 
-
-class FunctionPython(SourceEntityMixin, ExecutableBuildMixin, Function):
+class FunctionPython(SourceEntityMixin, ExecutableBuildMixin, Function[FunctionBaseSpec]):
     """
     Python function, also of the guardrail, openinference, hydra and ray kinds.
     """
-
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
-        self.spec: FunctionBaseSpec  # ty: ignore[incompatible-mutable-override]
 
     def _post_create_hook_before_save(self) -> None:
         """
