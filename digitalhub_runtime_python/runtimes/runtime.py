@@ -49,16 +49,6 @@ class RuntimePythonJob(Runtime[PythonRunSpecT]):
     def run(self, run: Run[PythonRunSpecT]) -> dict:
         """
         Run function.
-
-        Parameters
-        ----------
-        run : Run
-            The run.
-
-        Returns
-        -------
-        dict
-            Status of the executed run.
         """
         logger.info("Validating task.")
         self._validate_task(run)
@@ -96,16 +86,6 @@ class RuntimePythonJob(Runtime[PythonRunSpecT]):
     def _configure_execution(self, spec: PythonRunSpecT) -> tuple[Callable, bool]:
         """
         Configure execution.
-
-        Parameters
-        ----------
-        spec : RunSpecPython
-            Run spec.
-
-        Returns
-        -------
-        Callable
-            Function to execute.
         """
         fnc = import_function_from_source(
             self.runtime_dir,
@@ -116,22 +96,6 @@ class RuntimePythonJob(Runtime[PythonRunSpecT]):
     def _compose_args(self, func: Callable, spec: PythonRunSpecT, project: str, local_execution: bool) -> dict:
         """
         Collect inputs.
-
-        Parameters
-        ----------
-        func : Callable
-            Function to execute.
-        spec : RunSpecPython
-            Run specs.
-        project : str
-            Project name.
-        local_execution : bool
-            Whether the run executes locally.
-
-        Returns
-        -------
-        dict
-            Parameters.
         """
         inputs = spec.inputs or {}
         parameters = spec.parameters or {}
@@ -140,16 +104,6 @@ class RuntimePythonJob(Runtime[PythonRunSpecT]):
     def _get_named_outputs(self, exec_result: Any) -> list[str]:
         """
         Get named outputs.
-
-        Parameters
-        ----------
-        exec_result : Any
-            Function execution result.
-
-        Returns
-        -------
-        list[str]
-            List of named outputs.
         """
         if isinstance(exec_result, list):
             return [f"output_{idx}" for idx in range(len(exec_result))]

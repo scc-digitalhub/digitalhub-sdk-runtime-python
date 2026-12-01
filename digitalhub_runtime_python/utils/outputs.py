@@ -41,19 +41,7 @@ def _build_default_output_names(outputs_len: int, results_len: int) -> list[str]
 
 def _parse_UDF_outputs(outputs: list[str] | list[dict[str, Any]], results_len: int) -> list[OutputStruct]:
     """
-    Parse UDF outputs.
-
-    Parameters
-    ----------
-    outputs : list[str] | list[dict[str, str]]
-        List of named outputs to collect.
-    results_len : int
-        Number of results produced by the function.
-
-    Returns
-    -------
-    list[OutputStruct]
-        List of OutputStruct objects.
+    Pair each result with an output declaration, naming the missing ones by default.
     """
     normalized_outputs = list(outputs[:results_len])
 
@@ -134,23 +122,7 @@ def collect_outputs(
     run_key: str,
 ) -> dict:
     """
-    Collect outputs. Use the produced results directly.
-
-    Parameters
-    ----------
-    results : Any
-        Function outputs.
-    outputs : list[OutputStruct]
-        List of named outputs to collect.
-    project_name : str
-        Project name.
-    run_key : str
-        Run key.
-
-    Returns
-    -------
-    dict
-        Function outputs.
+    Log or materialize each result of the function under its declared output.
     """
     objects = {}
     results = listify_results(results)
@@ -193,17 +165,7 @@ def parse_outputs(results: list, project_name: str, run_key: str) -> dict:
 
 def listify_results(results: Any) -> list:
     """
-    Listify results.
-
-    Parameters
-    ----------
-    results : Any
-        Function outputs.
-
-    Returns
-    -------
-    list
-        Function outputs.
+    Return the results as a list: None gives an empty list, a single value a one-item list.
     """
     if results is None:
         return []
@@ -216,21 +178,7 @@ def listify_results(results: Any) -> list:
 
 def _log_table(name: str, project_name: str, data: Any) -> DataitemTable:
     """
-    Log dataitem.
-
-    Parameters
-    ----------
-    name : str
-        Dataitem name.
-    project_name : str
-        Project name.
-    data : Any
-        Data.
-
-    Returns
-    -------
-    DataitemTable
-        Dataitem table object.
+    Log a result as a table dataitem.
     """
     try:
         return log_table(
@@ -246,21 +194,7 @@ def _log_table(name: str, project_name: str, data: Any) -> DataitemTable:
 
 def _log_artifact(name: str, project_name: str, data: Any) -> Artifact:
     """
-    Log artifact.
-
-    Parameters
-    ----------
-    name : str
-        Artifact name.
-    project_name : str
-        Project name.
-    data : Any
-        Data.
-
-    Returns
-    -------
-    str
-        Artifact key.
+    Pickle a result and log it as an artifact.
     """
     try:
         # Dump item to pickle
@@ -285,18 +219,6 @@ def build_new_status(
 ) -> dict:
     """
     Build run status after execution, including entities registered in the current context.
-
-    Parameters
-    ----------
-    project_name : str
-        Project name.
-    parsed_execution : dict
-        Parsed execution dict.
-
-    Returns
-    -------
-    dict
-        Status dict.
     """
     results = {}
     outputs = dict(get_context(project_name).logged)

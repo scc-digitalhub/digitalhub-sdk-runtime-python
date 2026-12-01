@@ -30,33 +30,11 @@ def handler(outputs: list[str] | list[dict[str, str]] | None = None) -> Callable
     def decorator(func: Callable) -> Callable:
         """
         Decorator that handles the outputs of the function.
-
-        Parameters
-        ----------
-        func : Callable
-            Function to decorate.
-
-        Returns
-        -------
-        Callable
-            Decorated function.
         """
 
         def wrapper(*args, **kwargs) -> dict:
             """
             Wrapper that handles the outputs of the function.
-
-            Parameters
-            ----------
-            args : tuple
-                Function arguments.
-            kwargs : dict
-                Function keyword arguments.
-
-            Returns
-            -------
-            Any
-                Function outputs.
             """
             # Initialize outputs
             nonlocal outputs

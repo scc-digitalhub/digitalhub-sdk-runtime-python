@@ -20,16 +20,6 @@ DEFAULT_SERVERLESS_PATH = Path("/shared")
 def _parse_handler(handler: str) -> tuple[Path, str]:
     """
     Parse handler string into path and function name.
-
-    Parameters
-    ----------
-    handler : str
-        Function handler in format 'module:function' or 'path.to.module:function'.
-
-    Returns
-    -------
-    tuple[Path, str]
-        Handler path and function name.
     """
     parsed = handler.split(":")
     if len(parsed) == 1:
@@ -40,18 +30,6 @@ def _parse_handler(handler: str) -> tuple[Path, str]:
 def _get_function_path(source_path: Path, handler: str) -> tuple[Path, str]:
     """
     Get function path and name from handler.
-
-    Parameters
-    ----------
-    source_path : Path
-        Root path where the function source is located.
-    handler : str
-        Function handler.
-
-    Returns
-    -------
-    tuple[Path, str]
-        Function path and function name.
     """
     handler_path, function_name = _parse_handler(handler)
     if handler_path == Path(""):
@@ -63,18 +41,6 @@ def _get_function_path(source_path: Path, handler: str) -> tuple[Path, str]:
 def _import_function_from_path(function_path: Path, function_name: str) -> Callable:
     """
     Import a function from a file path.
-
-    Parameters
-    ----------
-    function_path : Path
-        Path to the Python file.
-    function_name : str
-        Name of the function to import.
-
-    Returns
-    -------
-    Callable
-        Imported function.
     """
     return import_function(function_path, function_name)
 
@@ -82,18 +48,6 @@ def _import_function_from_path(function_path: Path, function_name: str) -> Calla
 def import_function_from_source(path: Path, source_spec: dict, skip_save: bool = False) -> Callable:
     """
     Get function from source.
-
-    Parameters
-    ----------
-    path : Path
-        Path where to save the function source.
-    source_spec : dict
-        Function source spec.
-
-    Returns
-    -------
-    Callable
-        Function.
     """
     try:
         source_path = save_function_source(path, source_spec) if not skip_save else path
@@ -108,18 +62,6 @@ def import_function_from_source(path: Path, source_spec: dict, skip_save: bool =
 def save_function_source(path: Path, source_spec: dict) -> Path:
     """
     Save function source from various sources.
-
-    Parameters
-    ----------
-    path : Path
-        Path where to save the function source.
-    source_spec : dict
-        Function source spec.
-
-    Returns
-    -------
-    Path
-        Path to the function source directory.
     """
     base64 = source_spec.get("base64")
     source = source_spec.get("source")
@@ -140,18 +82,6 @@ def save_function_source(path: Path, source_spec: dict) -> Path:
 def _get_function_to_import(handler: str, source_code: str | None, root_path: Path) -> tuple[Path, str]:
     """
     Get function name from handler string.
-
-    Parameters
-    ----------
-    handler : str
-        Function handler in format 'module:function' or 'path.to.module:function'.
-    source_code : str | None
-        Source code (used to infer function name if handler is just a function name).
-
-    Returns
-    -------
-    tuple[Path, str]
-        Function path and function name.
     """
     # If handler is not specified, assume function module is in main
     try:

@@ -25,17 +25,7 @@ logger = get_logger(__file__)
 
 def get_project_(project_name: str) -> Project:
     """
-    Get project.
-
-    Parameters
-    ----------
-    project_name : str
-        Project name.
-
-    Returns
-    -------
-    Project
-        Project.
+    Return a project, wrapping any error in a RuntimeError.
     """
     try:
         return get_project(project_name)
@@ -47,19 +37,7 @@ def get_project_(project_name: str) -> Project:
 
 def get_run_(project_name: str) -> RunBaseRun:
     """
-    Get run.
-
-    Parameters
-    ----------
-    project_name : str
-        Project name.
-    run_id : str
-        Run id.
-
-    Returns
-    -------
-    Run
-        Run.
+    Return the run of the project context, wrapping any error in a RuntimeError.
     """
     try:
         ctx = get_context(project_name)
@@ -74,21 +52,7 @@ def get_run_(project_name: str) -> RunBaseRun:
 
 def get_entity_inputs(inputs: dict) -> dict[str, ContextEntity]:
     """
-    Set inputs.
-
-    Parameters
-    ----------
-    inputs : dict
-        Run inputs.
-    parameters : dict
-        Run parameters.
-    tmp_dir : Path
-        Temporary directory for storing dataitms and artifacts.
-
-    Returns
-    -------
-    dict
-        Dictionary of inputs.
+    Build the input entities from their dicts, keyed by input name.
     """
     try:
         return {k: entity_factory.build_entity_from_dict(v) for k, v in inputs.items()}
@@ -108,29 +72,7 @@ def compose_inputs(
     event: Event | None = None,
 ) -> dict:
     """
-    Compose inputs.
-
-    Parameters
-    ----------
-    inputs : dict
-        Run inputs.
-    parameters : dict
-        Run parameters.
-    local_execution : bool
-        Local execution.
-    func : Callable
-        Function to execute.
-    project : str
-        Project name.
-    context : Context
-        Nuclio context.
-    event : Event
-        Nuclio event.
-
-    Returns
-    -------
-    dict
-        Function inputs.
+    Compose the arguments of the function: parameters, input entities, and project, run, context or event when the function asks for them.
     """
     try:
         entity_inputs = get_entity_inputs(inputs)

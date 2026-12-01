@@ -22,11 +22,6 @@ class FunctionPython(SourceEntityMixin, ExecutableBuildMixin, Function[FunctionB
     def _post_create_hook_before_save(self) -> None:
         """
         Parse function requirements before saving the entity.
-
-        Returns
-        -------
-        None
-            This method updates the function requirements in place.
         """
         try:
             self.spec.python_version = self.spec.python_version or get_current_python_version()
