@@ -15,3 +15,9 @@ class RunStatusBaseRun(RunStatus):
     outputs: dict | None = None
     results: dict | None = None
     service: dict | None = None
+
+
+class RunStatusBaseBuildRun(RunStatusBaseRun):
+    """RunStatusBaseBuildRun status."""
+
+    build: dict | None = None

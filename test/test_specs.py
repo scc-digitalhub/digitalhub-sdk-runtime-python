@@ -205,3 +205,12 @@ def test_run_spec_reads_legacy_task_fields():
 
     assert spec.to_dict()["instructions"] == ["legacy build instruction"]
     assert spec.to_dict()["service_type"] == "NodePort"
+
+
+@pytest.mark.parametrize(
+    "kind", [EntityKinds.RUN_PYTHON_BUILD, EntityKinds.RUN_GUARDRAIL_BUILD, EntityKinds.RUN_OPENINFERENCE_BUILD]
+)
+def test_build_run_status_declares_what_core_writes_after_the_build(kind) -> None:
+    status_cls = registry.get_entity_builder(kind.value).ENTITY_STATUS_CLASS
+
+    assert {"outputs", "build"} <= set(status_cls.model_fields)

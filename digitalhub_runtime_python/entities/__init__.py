@@ -26,7 +26,7 @@ from digitalhub_runtime_python.entities.function.openinference.spec import Funct
 from digitalhub_runtime_python.entities.function.python.crud import new_function_python
 from digitalhub_runtime_python.entities.function.python.entity import FunctionPython
 from digitalhub_runtime_python.entities.run._base.entity import RunBaseBuildRun
-from digitalhub_runtime_python.entities.run._base.status import RunStatusBaseRun
+from digitalhub_runtime_python.entities.run._base.status import RunStatusBaseBuildRun, RunStatusBaseRun
 from digitalhub_runtime_python.entities.run.guardrail_build.spec import RunSpecGuardrailRunBuild
 from digitalhub_runtime_python.entities.run.guardrail_serve.spec import RunSpecGuardrailRunServe
 from digitalhub_runtime_python.entities.run.openinference_build.spec import RunSpecOpeninferenceRunBuild
@@ -62,7 +62,7 @@ guardrail = ExecFamily(
                 EntityKinds.RUN_GUARDRAIL_BUILD,
                 RunBaseBuildRun,
                 RunSpecGuardrailRunBuild,
-                RunStatusBaseRun,
+                RunStatusBaseBuildRun,
                 base=RunBuilder,
             ),
         ),
@@ -97,7 +97,7 @@ openinference = ExecFamily(
                 EntityKinds.RUN_OPENINFERENCE_BUILD,
                 RunBaseBuildRun,
                 RunSpecOpeninferenceRunBuild,
-                RunStatusBaseRun,
+                RunStatusBaseBuildRun,
                 base=RunBuilder,
             ),
         ),
@@ -139,7 +139,7 @@ python = ExecFamily(
                 EntityKinds.RUN_PYTHON_BUILD,
                 RunBaseBuildRun,
                 RunSpecPythonRunBuild,
-                RunStatusBaseRun,
+                RunStatusBaseBuildRun,
                 base=RunBuilder,
             ),
         ),
