@@ -4,25 +4,18 @@
 
 from digitalhub.plugins import (
     Action,
-    BuilderDef,
-    CrudPlugin,
     ExecFamily,
     ExecutableActions,
-    FunctionBuilder,
-    RunBuilder,
+    FunctionDef,
+    RunDef,
     SourceBuilderMixin,
-    Status,
-    Task,
-    TaskBuilder,
+    TaskDef,
     TaskSpecFunction,
 )
 
 from digitalhub_runtime_python.entities._commons.enums import Actions, EntityKinds
-from digitalhub_runtime_python.entities.function.guardrail.crud import new_function_guardrail
 from digitalhub_runtime_python.entities.function.guardrail.spec import FunctionSpecGuardrail
-from digitalhub_runtime_python.entities.function.openinference.crud import new_function_openinference
 from digitalhub_runtime_python.entities.function.openinference.spec import FunctionSpecOpeninference
-from digitalhub_runtime_python.entities.function.python.crud import new_function_python
 from digitalhub_runtime_python.entities.function.python.entity import FunctionPython
 from digitalhub_runtime_python.entities.function.python.spec import FunctionSpecPython
 from digitalhub_runtime_python.entities.run._base.entity import RunBaseBuildRun
@@ -43,109 +36,85 @@ from digitalhub_runtime_python.entities.task._base.spec import TaskSpecBuild, Ta
 RUNTIME_PYTHON_JOB_BUILDER = "digitalhub_runtime_python.runtimes.builder:RuntimePythonJobBuilder"
 
 guardrail = ExecFamily(
-    executable=BuilderDef(
-        EntityKinds.FUNCTION_GUARDRAIL,
-        FunctionPython,
-        FunctionSpecGuardrail,
-        Status,
-        base=FunctionBuilder,
-        mixins=(SourceBuilderMixin,),
-        shortcuts=(CrudPlugin(new_function_guardrail),),
+    executable=FunctionDef(
+        EntityKinds.FUNCTION_GUARDRAIL, FunctionSpecGuardrail, entity=FunctionPython, mixins=(SourceBuilderMixin,)
     ),
     actions={
         ExecutableActions.BUILD: Action(
-            task=BuilderDef(EntityKinds.TASK_GUARDRAIL_BUILD, Task, TaskSpecBuild, Status, base=TaskBuilder),
-            run=BuilderDef(
+            task=TaskDef(EntityKinds.TASK_GUARDRAIL_BUILD, TaskSpecBuild),
+            run=RunDef(
                 EntityKinds.RUN_GUARDRAIL_BUILD,
-                RunBaseBuildRun,
                 RunSpecGuardrailRunBuild,
-                RunStatusBaseBuildRun,
-                base=RunBuilder,
+                entity=RunBaseBuildRun,
+                status=RunStatusBaseBuildRun,
             ),
         ),
         ExecutableActions.SERVE: Action(
-            task=BuilderDef(EntityKinds.TASK_GUARDRAIL_SERVE, Task, TaskSpecServe, Status, base=TaskBuilder),
-            run=BuilderDef(
+            task=TaskDef(EntityKinds.TASK_GUARDRAIL_SERVE, TaskSpecServe),
+            run=RunDef(
                 EntityKinds.RUN_GUARDRAIL_SERVE,
-                RunPythonRunServe,
                 RunSpecGuardrailRunServe,
-                RunStatusBaseRun,
-                base=RunBuilder,
+                entity=RunPythonRunServe,
+                status=RunStatusBaseRun,
             ),
         ),
     },
 )
 
 openinference = ExecFamily(
-    executable=BuilderDef(
+    executable=FunctionDef(
         EntityKinds.FUNCTION_OPENINFERENCE,
-        FunctionPython,
         FunctionSpecOpeninference,
-        Status,
-        base=FunctionBuilder,
+        entity=FunctionPython,
         mixins=(SourceBuilderMixin,),
-        shortcuts=(CrudPlugin(new_function_openinference),),
     ),
     actions={
         ExecutableActions.BUILD: Action(
-            task=BuilderDef(EntityKinds.TASK_OPENINFERENCE_BUILD, Task, TaskSpecBuild, Status, base=TaskBuilder),
-            run=BuilderDef(
+            task=TaskDef(EntityKinds.TASK_OPENINFERENCE_BUILD, TaskSpecBuild),
+            run=RunDef(
                 EntityKinds.RUN_OPENINFERENCE_BUILD,
-                RunBaseBuildRun,
                 RunSpecOpeninferenceRunBuild,
-                RunStatusBaseBuildRun,
-                base=RunBuilder,
+                entity=RunBaseBuildRun,
+                status=RunStatusBaseBuildRun,
             ),
         ),
         ExecutableActions.SERVE: Action(
-            task=BuilderDef(EntityKinds.TASK_OPENINFERENCE_SERVE, Task, TaskSpecServe, Status, base=TaskBuilder),
-            run=BuilderDef(
+            task=TaskDef(EntityKinds.TASK_OPENINFERENCE_SERVE, TaskSpecServe),
+            run=RunDef(
                 EntityKinds.RUN_OPENINFERENCE_SERVE,
-                RunPythonRunServe,
                 RunSpecOpeninferenceRunServe,
-                RunStatusBaseRun,
-                base=RunBuilder,
+                entity=RunPythonRunServe,
+                status=RunStatusBaseRun,
             ),
         ),
     },
 )
 
 python = ExecFamily(
-    executable=BuilderDef(
-        EntityKinds.FUNCTION_PYTHON,
-        FunctionPython,
-        FunctionSpecPython,
-        Status,
-        base=FunctionBuilder,
-        mixins=(SourceBuilderMixin,),
-        shortcuts=(CrudPlugin(new_function_python),),
+    executable=FunctionDef(
+        EntityKinds.FUNCTION_PYTHON, FunctionSpecPython, entity=FunctionPython, mixins=(SourceBuilderMixin,)
     ),
     actions={
         Actions.JOB: Action(
-            task=BuilderDef(EntityKinds.TASK_PYTHON_JOB, Task, TaskSpecFunction, Status, base=TaskBuilder),
-            run=BuilderDef(
-                EntityKinds.RUN_PYTHON_JOB, RunPythonRunJob, RunSpecPythonRunJob, RunStatusBaseRun, base=RunBuilder
+            task=TaskDef(EntityKinds.TASK_PYTHON_JOB, TaskSpecFunction),
+            run=RunDef(
+                EntityKinds.RUN_PYTHON_JOB, RunSpecPythonRunJob, entity=RunPythonRunJob, status=RunStatusBaseRun
             ),
             runtime_builder=RUNTIME_PYTHON_JOB_BUILDER,
         ),
         ExecutableActions.BUILD: Action(
-            task=BuilderDef(EntityKinds.TASK_PYTHON_BUILD, Task, TaskSpecBuild, Status, base=TaskBuilder),
-            run=BuilderDef(
+            task=TaskDef(EntityKinds.TASK_PYTHON_BUILD, TaskSpecBuild),
+            run=RunDef(
                 EntityKinds.RUN_PYTHON_BUILD,
-                RunBaseBuildRun,
                 RunSpecPythonRunBuild,
-                RunStatusBaseBuildRun,
-                base=RunBuilder,
+                entity=RunBaseBuildRun,
+                status=RunStatusBaseBuildRun,
             ),
         ),
         ExecutableActions.SERVE: Action(
-            task=BuilderDef(EntityKinds.TASK_PYTHON_SERVE, Task, TaskSpecServe, Status, base=TaskBuilder),
-            run=BuilderDef(
-                EntityKinds.RUN_PYTHON_SERVE,
-                RunPythonRunServe,
-                RunSpecPythonRunServe,
-                RunStatusBaseRun,
-                base=RunBuilder,
+            task=TaskDef(EntityKinds.TASK_PYTHON_SERVE, TaskSpecServe),
+            run=RunDef(
+                EntityKinds.RUN_PYTHON_SERVE, RunSpecPythonRunServe, entity=RunPythonRunServe, status=RunStatusBaseRun
             ),
         ),
     },
