@@ -1,6 +1,9 @@
 import pytest
 
-from digitalhub_runtime_python.utils.configuration import import_function_and_init_from_source
+from digitalhub_runtime_python.utils.configuration import (
+    import_function_and_init_from_source,
+    import_function_from_source,
+)
 
 
 def test_import_function_and_init_needs_a_handler(tmp_path):
@@ -15,3 +18,8 @@ def test_import_function_and_init_imports_both_functions(tmp_path):
 
     assert main() == 1
     assert init is not None and init() == 2
+
+
+def test_import_function_from_source_without_source_raises_unchanged(tmp_path):
+    with pytest.raises(RuntimeError, match="^Function source not found in spec.$"):
+        import_function_from_source(tmp_path, {"handler": "main"})

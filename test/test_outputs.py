@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import pytest
 from digitalhub.context.context import Context
 from digitalhub.plugins import Relationship, State
 
@@ -29,3 +30,11 @@ def test_build_new_status_includes_context_registered_entities(monkeypatch) -> N
     }
     entity.add_relationship.assert_called_once_with(Relationship.PRODUCEDBY.value, "run-key:run-id")
     get_context.assert_called_once_with("project")
+
+
+def test_a_failing_artifact_log_raises_unchanged(monkeypatch, tmp_path) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(outputs_module, "log_artifact", Mock(side_effect=OSError("disk full")))
+
+    with pytest.raises(OSError, match="disk full"):
+        outputs_module.collect_outputs([object()], ["model"], "project", "run-key")

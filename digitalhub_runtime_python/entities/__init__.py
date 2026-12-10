@@ -40,9 +40,6 @@ from digitalhub_runtime_python.entities.task._base.spec import TaskSpecBuild, Ta
 
 # Imported on first use: the entities register even when the runtime cannot be
 # imported, and the import error is reported when a run executes locally.
-RUNTIME_GUARDRAIL_BUILDER = "digitalhub_runtime_python.runtimes.builder:RuntimeGuardrailBuilder"
-RUNTIME_OPENINFERENCE_BUILDER = "digitalhub_runtime_python.runtimes.builder:RuntimeOpeninferenceBuilder"
-RUNTIME_PYTHON_BUILDER = "digitalhub_runtime_python.runtimes.builder:RuntimePythonBuilder"
 RUNTIME_PYTHON_JOB_BUILDER = "digitalhub_runtime_python.runtimes.builder:RuntimePythonJobBuilder"
 
 guardrail = ExecFamily(
@@ -77,7 +74,6 @@ guardrail = ExecFamily(
             ),
         ),
     },
-    runtime_builder=RUNTIME_GUARDRAIL_BUILDER,
 )
 
 openinference = ExecFamily(
@@ -112,7 +108,6 @@ openinference = ExecFamily(
             ),
         ),
     },
-    runtime_builder=RUNTIME_OPENINFERENCE_BUILDER,
 )
 
 python = ExecFamily(
@@ -154,7 +149,6 @@ python = ExecFamily(
             ),
         ),
     },
-    runtime_builder=RUNTIME_PYTHON_BUILDER,
 )
 
 entity_plugins = (

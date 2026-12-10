@@ -6,33 +6,10 @@ from __future__ import annotations
 
 from digitalhub.plugins import RuntimeBuilder
 
-from digitalhub_runtime_python.runtimes.runtime import (
-    RuntimeGuardrail,
-    RuntimeOpeninference,
-    RuntimePython,
-    RuntimePythonJob,
-)
-
-
-class RuntimePythonBuilder(RuntimeBuilder):
-    """RuntimePythonBuilder class."""
-
-    RUNTIME_CLASS = RuntimePython
+from digitalhub_runtime_python.runtimes.runtime import RuntimePythonJob
 
 
 class RuntimePythonJobBuilder(RuntimeBuilder):
     """RuntimePythonJobBuilder class."""
 
     RUNTIME_CLASS = RuntimePythonJob
-
-
-class RuntimeOpeninferenceBuilder(RuntimeBuilder):
-    """RuntimeOpeninferenceBuilder class."""
-
-    RUNTIME_CLASS = RuntimeOpeninference
-
-
-class RuntimeGuardrailBuilder(RuntimeBuilder):
-    """RuntimeGuardrailBuilder class."""
-
-    RUNTIME_CLASS = RuntimeGuardrail

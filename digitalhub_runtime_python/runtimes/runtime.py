@@ -6,17 +6,14 @@ from __future__ import annotations
 
 import typing
 from collections.abc import Callable
-from typing import Any
 
 from digitalhub.plugins import Runtime
 from digitalhub.utils.logger.logger import get_logger
 from typing_extensions import TypeVar
 
-from digitalhub_runtime_python.utils.configuration import (
-    import_function_from_source,
-)
+from digitalhub_runtime_python.utils.configuration import import_function_from_source
 from digitalhub_runtime_python.utils.inputs import compose_inputs
-from digitalhub_runtime_python.utils.outputs import build_new_status, collect_outputs
+from digitalhub_runtime_python.utils.outputs import build_new_status, parse_outputs
 
 if typing.TYPE_CHECKING:
     from digitalhub.plugins import Run
@@ -29,9 +26,7 @@ PythonRunSpecT = TypeVar("PythonRunSpecT", bound="RunSpecPython", default="RunSp
 
 
 class RuntimePython(Runtime):
-    """
-    Runtime Python class.
-    """
+    """Base class of the ray runtime."""
 
 
 class RuntimePythonJob(Runtime[PythonRunSpecT]):
@@ -70,53 +65,21 @@ class RuntimePythonJob(Runtime[PythonRunSpecT]):
         else:
             exec_result = self._execute(fnc, **fnc_args)
             logger.info("Collecting outputs.")
-            named_outputs = self._get_named_outputs(exec_result)
-            results = collect_outputs(exec_result, named_outputs, project, run_key)
+            results = parse_outputs(exec_result, project, run_key)
 
         status = build_new_status(project, results)
-
-        # Return run status
         logger.info("Task completed, returning run status.")
         return status
-
-    ##############################
-    # Configuration
-    ##############################
 
     def _configure_execution(self, spec: PythonRunSpecT) -> tuple[Callable, bool]:
         """
         Configure execution.
         """
-        fnc = import_function_from_source(
-            self.runtime_dir,
-            spec.source or {},
-        )
+        fnc = import_function_from_source(self.runtime_dir, spec.source or {})
         return fnc, hasattr(fnc, "__wrapped__")
 
     def _compose_args(self, func: Callable, spec: PythonRunSpecT, project: str, local_execution: bool) -> dict:
         """
         Collect inputs.
         """
-        inputs = spec.inputs or {}
-        parameters = spec.parameters or {}
-        return compose_inputs(inputs, parameters, local_execution, func, project)
-
-    def _get_named_outputs(self, exec_result: Any) -> list[str]:
-        """
-        Get named outputs.
-        """
-        if isinstance(exec_result, list):
-            return [f"output_{idx}" for idx in range(len(exec_result))]
-        return []
-
-
-class RuntimeOpeninference(RuntimePython):
-    """
-    Runtime Openinference class.
-    """
-
-
-class RuntimeGuardrail(RuntimePython):
-    """
-    Runtime Guardrail class.
-    """
+        return compose_inputs(spec.inputs or {}, spec.parameters or {}, local_execution, func, project)

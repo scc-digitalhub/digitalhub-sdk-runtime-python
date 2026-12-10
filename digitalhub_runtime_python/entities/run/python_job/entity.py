@@ -15,21 +15,6 @@ class RunPythonRunJob(LocalExecutionRunMixin, RunBaseRun[RunSpecPythonRunJob]):
     RunPythonRunJob class.
     """
 
-    def add_output(self, name: str, value: str) -> None:
-        """
-        Add an output to the run job.
-
-        Parameters
-        ----------
-        name : str
-            The name of the output.
-        value : str
-            The value of the output.
-        """
-        if self.status.outputs is None:
-            self.status.outputs = {}
-        self.status.outputs[name] = value
-
     def set_status(self, status: dict) -> None:
         """
         Patch to merge outputs when updating status.

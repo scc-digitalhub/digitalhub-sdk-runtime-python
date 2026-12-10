@@ -9,10 +9,8 @@ from pathlib import Path
 
 from digitalhub.plugins import fetch_source
 from digitalhub.utils.generic_utils import decode_base64_string, import_function
-from digitalhub.utils.logger.logger import get_logger
 from digitalhub.utils.uri_utils import has_local_scheme
 
-logger = get_logger(__file__)
 DEFAULT_PY_FILE = "main.py"
 DEFAULT_SERVERLESS_PATH = Path("/shared")
 
@@ -38,25 +36,13 @@ def _get_function_path(source_path: Path, handler: str) -> tuple[Path, str]:
     return function_path, function_name
 
 
-def _import_function_from_path(function_path: Path, function_name: str) -> Callable:
-    """
-    Import a function from a file path.
-    """
-    return import_function(function_path, function_name)
-
-
 def import_function_from_source(path: Path, source_spec: dict, skip_save: bool = False) -> Callable:
     """
     Get function from source.
     """
-    try:
-        source_path = save_function_source(path, source_spec) if not skip_save else path
-        function_path, function_name = _get_function_path(source_path, source_spec["handler"])
-        return _import_function_from_path(function_path, function_name)
-    except Exception as e:
-        msg = f"Some error occurred while getting function. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg) from e
+    source_path = save_function_source(path, source_spec) if not skip_save else path
+    function_path, function_name = _get_function_path(source_path, source_spec["handler"])
+    return import_function(function_path, function_name)
 
 
 def save_function_source(path: Path, source_spec: dict) -> Path:
@@ -66,7 +52,6 @@ def save_function_source(path: Path, source_spec: dict) -> Path:
     base64 = source_spec.get("base64")
     source = source_spec.get("source")
 
-    # Base64-encoded source
     if base64 is not None:
         path.mkdir(parents=True, exist_ok=True)
         (path / DEFAULT_PY_FILE).write_text(decode_base64_string(base64))
@@ -83,7 +68,6 @@ def _get_function_to_import(handler: str, source_code: str | None, root_path: Pa
     """
     Get function name from handler string.
     """
-    # If handler is not specified, assume function module is in main
     try:
         function_module, function_name = handler.split(":")
     except ValueError:
@@ -129,13 +113,11 @@ def import_function_and_init_from_source(
 
     function_path, function_name = _get_function_to_import(handler, source_code, root_path)
 
-    # Import module and get main function
-    main_function = _import_function_from_path(function_path, function_name)
+    main_function = import_function(function_path, function_name)
 
-    # Import init function if specified
     init_function: Callable | None = None
     init_handler: str | None = source_spec.get("init_function")
     if init_handler is not None:
-        init_function = _import_function_from_path(function_path, init_handler)
+        init_function = import_function(function_path, init_handler)
 
     return main_function, init_function

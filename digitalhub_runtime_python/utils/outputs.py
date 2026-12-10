@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import pickle
-import typing
 from dataclasses import dataclass
 from typing import Any
 
@@ -17,26 +16,17 @@ from digitalhub.plugins import Artifact, Dataitem, EntityKey, Model, Relationshi
 from digitalhub.utils.exceptions import EntityNotExistsError
 from digitalhub.utils.logger.logger import get_logger
 
-if typing.TYPE_CHECKING:
-    from digitalhub.entities.dataitem.table.entity import DataitemTable
-
 logger = get_logger(__file__)
 
 
 @dataclass
 class OutputStruct:
-    """
-    OutputStruct is a class that represents the output of a function.
-    """
+    """Output declaration paired with one result of the function."""
 
     name: str
     kind: str | None
     kwargs: dict | None = None
     log: bool = False
-
-
-def _build_default_output_names(outputs_len: int, results_len: int) -> list[str]:
-    return [f"output_{idx}" for idx in range(outputs_len, results_len)]
 
 
 def _parse_UDF_outputs(outputs: list[str] | list[dict[str, Any]], results_len: int) -> list[OutputStruct]:
@@ -46,14 +36,11 @@ def _parse_UDF_outputs(outputs: list[str] | list[dict[str, Any]], results_len: i
     normalized_outputs = list(outputs[:results_len])
 
     if len(normalized_outputs) != results_len:
-        # Set default names for outputs if the number of outputs is different from the number of results.
-        # If the number of outputs is less than the number of results, the missing outputs will be named as output_{idx}.
-        # If the number of outputs is greater than the number of results, the extra outputs will be ignored.
         logger.warning(
             f"Number of outputs ({len(outputs)}) is different from number of results ({results_len}). "
             f"Default names will be used for outputs.",
         )
-        normalized_outputs.extend(_build_default_output_names(len(normalized_outputs), results_len))
+        normalized_outputs.extend(f"output_{idx}" for idx in range(len(normalized_outputs), results_len))
 
     parsed_outputs = []
     for idx, item in enumerate(normalized_outputs):
@@ -69,10 +56,8 @@ def _parse_UDF_outputs(outputs: list[str] | list[dict[str, Any]], results_len: i
         if kind is None:
             raise ValueError(f"Missing kind for logged output: {name}")
 
-        try:
-            getattr(digitalhub, f"log_{kind}")
-        except AttributeError as e:
-            raise ValueError(f"Unsupported output kind: {kind}") from e
+        if not hasattr(digitalhub, f"log_{kind}"):
+            raise ValueError(f"Unsupported output kind: {kind}")
 
         kwargs = dict(item.get("spec_kwargs") or {})
         parsed_outputs.append(OutputStruct(name=name, kind=kind, kwargs=kwargs, log=True))
@@ -110,7 +95,7 @@ def _materialize_output(name: str, item: Any, project_name: str, run_key: str) -
 
     for df_class in get_supported_dataframes():
         if isinstance(item, df_class):
-            return _log_table(name, project_name, item)
+            return log_table(project=project_name, name=name, data=item)
 
     return _log_artifact(name, project_name, item)
 
@@ -144,20 +129,6 @@ def collect_outputs(
 def parse_outputs(results: list, project_name: str, run_key: str) -> dict:
     """
     Parse outputs.
-
-    Parameters
-    ----------
-    results : list
-        Function outputs list.
-    project_name : str
-        Project name.
-    run_key : str
-        Run key.
-
-    Returns
-    -------
-    dict
-        Function outputs.
     """
     out_list = [f"output_{idx}" for idx in range(len(listify_results(results)))]
     return collect_outputs(results, out_list, project_name, run_key)
@@ -176,41 +147,14 @@ def listify_results(results: Any) -> list:
     return results
 
 
-def _log_table(name: str, project_name: str, data: Any) -> DataitemTable:
-    """
-    Log a result as a table dataitem.
-    """
-    try:
-        return log_table(
-            project=project_name,
-            name=name,
-            data=data,
-        )
-    except Exception as e:
-        msg = f"Some error occurred while logging dataitem. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg)
-
-
 def _log_artifact(name: str, project_name: str, data: Any) -> Artifact:
     """
     Pickle a result and log it as an artifact.
     """
-    try:
-        # Dump item to pickle
-        pickle_file = f"{name}.pickle"
-        with open(pickle_file, "wb") as f:
-            f.write(pickle.dumps(data))
-        return log_artifact(
-            project=project_name,
-            name=name,
-            source=pickle_file,
-        )
-
-    except Exception as e:
-        msg = f"Some error occurred while logging artifact. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg)
+    pickle_file = f"{name}.pickle"
+    with open(pickle_file, "wb") as f:
+        f.write(pickle.dumps(data))
+    return log_artifact(project=project_name, name=name, source=pickle_file)
 
 
 def build_new_status(
@@ -222,19 +166,13 @@ def build_new_status(
     """
     results = {}
     outputs = dict(get_context(project_name).logged)
-    try:
-        for key, value in parsed_execution.items():
-            if isinstance(value, (Dataitem, Artifact, Model)):
-                outputs[key] = value.key
-            else:
-                results[key] = value
-
-        return {
-            "state": State.COMPLETED.value,
-            "outputs": outputs,
-            "results": results,
-        }
-    except Exception as e:
-        msg = f"Something got wrong during run status building. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg) from e
+    for key, value in parsed_execution.items():
+        if isinstance(value, (Dataitem, Artifact, Model)):
+            outputs[key] = value.key
+        else:
+            results[key] = value
+    return {
+        "state": State.COMPLETED.value,
+        "outputs": outputs,
+        "results": results,
+    }

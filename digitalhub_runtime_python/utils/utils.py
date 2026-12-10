@@ -6,18 +6,22 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable
+from typing import Any
 
 from digitalhub_runtime_python.utils.outputs import collect_outputs
 
 
-def handler(outputs: list[str] | list[dict[str, str]] | None = None) -> Callable:
+def handler(outputs: list[str] | list[dict[str, Any]] | None = None) -> Callable:
     """
     Decorator that handles the outputs of the function.
 
     Parameters
     ----------
-    outputs : list[str]
-        List of named outputs to collect.
+    outputs : list[str] | list[dict[str, Any]] | None
+        One declaration per result of the function, in order. A name
+        materializes the result under that name; a dict with ``name``,
+        ``kind`` and optional ``spec_kwargs`` logs it as an entity of
+        that kind. Results without a declaration are named ``output_<idx>``.
 
     Returns
     -------
@@ -28,28 +32,10 @@ def handler(outputs: list[str] | list[dict[str, str]] | None = None) -> Callable
         outputs = []
 
     def decorator(func: Callable) -> Callable:
-        """
-        Decorator that handles the outputs of the function.
-        """
-
         @functools.wraps(func)
         def wrapper(*args, **kwargs) -> dict:
-            """
-            Wrapper that handles the outputs of the function.
-            """
-            # Initialize outputs
-            nonlocal outputs
-
-            # We pass the first argument as the project name
-            # and the second argument as the run key
-            project_name = args[0]
-            run_key = args[1]
-            args = args[2:]
-
-            # Execute the function
-            results = func(*args, **kwargs)
-
-            # Parse outputs based on the decorator signature
+            project_name, run_key = args[0], args[1]
+            results = func(*args[2:], **kwargs)
             return collect_outputs(results, outputs, project_name, run_key)
 
         return wrapper

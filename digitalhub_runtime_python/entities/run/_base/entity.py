@@ -20,7 +20,7 @@ RunBaseSpecT_co = TypeVar("RunBaseSpecT_co", bound="RunSpecBaseRun", default="Ru
 
 class RunBaseRun(EntityIORunMixin, ResultsRunMixin, Run[RunBaseSpecT_co, RunStatusBaseRun]):
     """
-    RunPythonRun class.
+    RunBaseRun class.
     """
 
 

@@ -12,15 +12,12 @@ from typing import Any, Protocol
 from digitalhub.context.api import get_context
 from digitalhub.entities.project.crud import get_project
 from digitalhub.factory.entity import entity_factory
-from digitalhub.utils.logger.logger import get_logger
 
 if typing.TYPE_CHECKING:
-    from digitalhub.plugins import ContextEntity, Project, Run
+    from digitalhub.plugins import Project, Run
     from nuclio_sdk import Event
 
     from digitalhub_runtime_python.entities.run._base.entity import RunBaseRun
-
-logger = get_logger(__file__)
 
 
 class HandlerContext(Protocol):
@@ -30,45 +27,14 @@ class HandlerContext(Protocol):
     run: Run
 
 
-def get_project_(project_name: str) -> Project:
-    """
-    Return a project, wrapping any error in a RuntimeError.
-    """
-    try:
-        return get_project(project_name)
-    except Exception as e:
-        msg = f"Error during project collection. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg)
-
-
 def get_run_(project_name: str) -> RunBaseRun:
     """
-    Return the run of the project context, wrapping any error in a RuntimeError.
+    Return the run of the project context.
     """
-    try:
-        run = get_context(project_name).run
-        if run is None:
-            raise RuntimeError(f"No run in the context of project '{project_name}'.")
-        proj = get_project(project_name)
-        # The project returns the class of the kind as the base type.
-        return typing.cast("RunBaseRun", proj.get_run(run.key))
-    except Exception as e:
-        msg = f"Error during run collection. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg)
-
-
-def get_entity_inputs(inputs: dict) -> dict[str, ContextEntity]:
-    """
-    Build the input entities from their dicts, keyed by input name.
-    """
-    try:
-        return {k: entity_factory.build_entity_from_dict(v) for k, v in inputs.items()}
-    except Exception as e:
-        msg = f"Error during inputs collection. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg) from e
+    run = get_context(project_name).run
+    if run is None:
+        raise RuntimeError(f"No run in the context of project '{project_name}'.")
+    return typing.cast("RunBaseRun", get_project(project_name).get_run(run.key))
 
 
 def compose_inputs(
@@ -83,76 +49,51 @@ def compose_inputs(
     """
     Compose the arguments of the function: parameters, input entities, and project, run, context or event when the function asks for them.
     """
-    try:
-        entity_inputs = get_entity_inputs(inputs)
-        fnc_args = {**parameters, **entity_inputs}
+    entity_inputs = {k: entity_factory.build_entity_from_dict(v) for k, v in inputs.items()}
+    fnc_args = {**parameters, **entity_inputs}
 
-        fnc_parameters = inspect.signature(func).parameters
+    fnc_parameters = inspect.signature(func).parameters
 
-        _has_project = "project" in fnc_parameters
-        _has_run = "run" in fnc_parameters
-        _has_context = "context" in fnc_parameters
-        _has_event = "event" in fnc_parameters
+    _has_project = "project" in fnc_parameters
+    _has_run = "run" in fnc_parameters
+    _has_context = "context" in fnc_parameters
+    _has_event = "event" in fnc_parameters
 
-        # In remote executions, a function that asks for the context takes project and run from it
-        handler_context = context if _has_context and not local_execution else None
+    handler_context = context if _has_context and not local_execution else None
 
-        # Project is reserved keyword argument
-        # both in local and remote executions
-        if _has_project:
-            if handler_context is not None:
-                fnc_args["project"] = handler_context.project
-            elif isinstance(project, str):
-                fnc_args["project"] = get_project_(project)
-            else:
-                fnc_args["project"] = project
-
+    if _has_project:
         if handler_context is not None:
-            project_name = handler_context.project.name
+            fnc_args["project"] = handler_context.project
         elif isinstance(project, str):
-            project_name = project
+            fnc_args["project"] = get_project(project)
         else:
-            project_name = project.name
+            fnc_args["project"] = project
 
-        if _has_run:
-            if handler_context is not None:
-                fnc_args["run"] = handler_context.run
-            else:
-                fnc_args["run"] = get_run_(project_name)
+    if handler_context is not None:
+        project_name = handler_context.project.name
+    elif isinstance(project, str):
+        project_name = project
+    else:
+        project_name = project.name
 
-        # Context and event are reserved keyword arguments
-        # only in remote executions
-        if not local_execution:
-            if _has_context:
-                fnc_args["context"] = context
-            if _has_event:
-                fnc_args["event"] = event
+    if _has_run:
+        if handler_context is not None:
+            fnc_args["run"] = handler_context.run
+        else:
+            fnc_args["run"] = get_run_(project_name)
 
-        return fnc_args
+    if not local_execution:
+        if _has_context:
+            fnc_args["context"] = context
+        if _has_event:
+            fnc_args["event"] = event
 
-    except Exception as e:
-        msg = f"Error during function arguments compostion. Exception: {e.__class__}. Error: {e.args}"
-        logger.exception(msg)
-        raise RuntimeError(msg) from e
+    return fnc_args
 
 
 def compose_init(init_function: Callable, context: Any, parameters: dict) -> dict:
     """
     Compose init function.
-
-    Parameters
-    ----------
-    init_function : Callable
-        Init function.
-    context : Any
-        Context.
-    parameters : dict
-        Parameters.
-
-    Returns
-    -------
-    dict
-        Init parameters.
     """
     signature_parameters = dict(inspect.signature(init_function).parameters)
     if "context" not in signature_parameters:
