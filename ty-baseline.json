@@ -1,13 +1,4 @@
 {
   "version": 0,
-  "files": {
-    "digitalhub_runtime_python/utils/configuration.py": [
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 59,
-        "endColumn": 66,
-        "lineCount": 1
-      }
-    ]
-  }
+  "files": {}
 }

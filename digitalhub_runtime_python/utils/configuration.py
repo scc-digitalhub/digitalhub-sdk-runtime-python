@@ -123,6 +123,8 @@ def import_function_and_init_from_source(
         root_path = DEFAULT_SERVERLESS_PATH
 
     handler = source_spec.get("handler")
+    if handler is None:
+        raise RuntimeError("The function source has no handler.")
     source_code = source_spec.get("source")
 
     function_path, function_name = _get_function_to_import(handler, source_code, root_path)
