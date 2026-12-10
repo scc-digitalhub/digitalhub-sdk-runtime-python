@@ -25,10 +25,6 @@ logger = get_logger(__file__)
 PythonRunSpecT = TypeVar("PythonRunSpecT", bound="RunSpecPython", default="RunSpecPython")
 
 
-class RuntimePython(Runtime):
-    """Base class of the ray runtime."""
-
-
 class RuntimePythonJob(Runtime[PythonRunSpecT]):
     """
     Runtime Python Job class.
