@@ -4,18 +4,23 @@
 
 from __future__ import annotations
 
-from digitalhub.plugins import Spec
+from typing import Generic
 
-from digitalhub_runtime_python.entities.function._base.models import PythonSourceCode, PythonVersion
+from digitalhub.plugins import HandlerSourceCode, Spec
+from typing_extensions import TypeVar
+
+from digitalhub_runtime_python.entities.function._base.models import PythonSourceCode, PythonVersionStr
+
+SourceT = TypeVar("SourceT", bound=HandlerSourceCode, default=PythonSourceCode)
 
 
-class FunctionBaseSpec(Spec):
-    """Base specification for runtime Python functions."""
+class FunctionBaseSpec(Spec, Generic[SourceT]):
+    """Base specification for runtime Python functions, generic on the source model."""
 
-    source: PythonSourceCode
+    source: SourceT
     """Source code."""
 
-    python_version: PythonVersion | None = None
+    python_version: PythonVersionStr | None = None
     """Python version."""
 
     image: str | None = None

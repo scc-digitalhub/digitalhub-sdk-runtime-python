@@ -7,15 +7,14 @@ from digitalhub.factory.registry import registry
 from digitalhub.plugins import Function, build_spec
 from pydantic import ValidationError
 
-import digitalhub_runtime_python.entities.function.python.entity as function_entity_module
 from digitalhub_runtime_python.entities._commons.enums import EntityKinds
 from digitalhub_runtime_python.entities.function._base.models import PythonSourceCode
-from digitalhub_runtime_python.entities.function._base.spec import FunctionBaseSpec
 from digitalhub_runtime_python.entities.function.guardrail.models import ProcessingMode
 from digitalhub_runtime_python.entities.function.guardrail.spec import FunctionSpecGuardrail
 from digitalhub_runtime_python.entities.function.openinference.models import TensorSpec
 from digitalhub_runtime_python.entities.function.openinference.spec import FunctionSpecOpeninference
 from digitalhub_runtime_python.entities.function.python.entity import FunctionPython
+from digitalhub_runtime_python.entities.function.python.spec import FunctionSpecPython
 from digitalhub_runtime_python.entities.run.guardrail_serve.spec import RunSpecGuardrailRunServe
 from digitalhub_runtime_python.entities.run.openinference_build.spec import RunSpecOpeninferenceRunBuild
 from digitalhub_runtime_python.entities.run.python_build.spec import RunSpecPythonRunBuild
@@ -27,7 +26,7 @@ from digitalhub_runtime_python.entities.task._base.spec import TaskSpecBuild, Ta
 def test_function_spec_rejects_unknown_build_parameters():
     with pytest.raises(TypeError, match="unknown_parameter"):
         build_spec(
-            FunctionBaseSpec,
+            FunctionSpecPython,
             source=PythonSourceCode(source="source.py", handler="predict"),
             unknown_parameter=True,
         )
@@ -83,44 +82,6 @@ def test_python_builder_routes_top_level_source_arguments():
     assert function.spec.source.base64 == "cHJpbnQoJ2hlbGxvJyk="
     assert function.spec.source.handler == "main"
     assert function.spec.source.init_function == "initialize"
-
-
-def test_function_export_omits_config_base64_without_mutating_original(monkeypatch, tmp_path):
-    original_config = {"base64": "c2VjcmV0", "path": "config.yaml"}
-    function = object.__new__(FunctionPython)
-    function.spec = SimpleNamespace(
-        config=original_config,
-        source=PythonSourceCode(source="remote-source", handler="predict"),
-    )
-    function._context = Mock(return_value=SimpleNamespace(root=tmp_path))
-    monkeypatch.setattr(function_entity_module, "write_text", Mock())
-
-    def export(self):
-        assert self.spec.config == {"path": "config.yaml"}
-        return "exported"
-
-    monkeypatch.setattr(Function, "export", export)
-
-    assert function.export() == "exported"
-    assert function.spec.config is original_config
-    assert original_config == {"base64": "c2VjcmV0", "path": "config.yaml"}
-
-
-def test_function_export_restores_original_config_when_write_fails(monkeypatch, tmp_path):
-    original_config = {"base64": "c2VjcmV0", "path": "config.yaml"}
-    function = object.__new__(FunctionPython)
-    function.spec = SimpleNamespace(
-        config=original_config,
-        source=PythonSourceCode(source="remote-source", handler="predict"),
-    )
-    function._context = Mock(return_value=SimpleNamespace(root=tmp_path))
-    monkeypatch.setattr(function_entity_module, "write_text", Mock(side_effect=OSError("write failed")))
-
-    with pytest.raises(OSError, match="write failed"):
-        function.export()
-
-    assert function.spec.config is original_config
-    assert original_config == {"base64": "c2VjcmV0", "path": "config.yaml"}
 
 
 def test_task_specs_validate_action_fields():

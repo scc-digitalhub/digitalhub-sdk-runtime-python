@@ -4,60 +4,29 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from digitalhub.plugins import ExecutableBuildMixin, Function, SourceEntityMixin, parse_requirements
 from digitalhub.utils.file_utils import eval_py_type
-from digitalhub.utils.generic_utils import decode_base64_string
-from digitalhub.utils.io_utils import write_text
-from pydantic import BaseModel
+from typing_extensions import TypeVar
 
 from digitalhub_runtime_python.entities.function._base.spec import FunctionBaseSpec
 from digitalhub_runtime_python.entities.function._base.utils import get_current_python_version
 
+FunctionSpecT_co = TypeVar("FunctionSpecT_co", bound="FunctionBaseSpec[Any]", default=FunctionBaseSpec, covariant=True)
 
-class FunctionPython(SourceEntityMixin, ExecutableBuildMixin, Function[FunctionBaseSpec]):
+
+class FunctionPython(SourceEntityMixin, ExecutableBuildMixin, Function[FunctionSpecT_co]):
     """
-    Python function, also of the guardrail, openinference, hydra and ray kinds.
+    Python function, also of the guardrail, openinference and ray kinds; hydra extends it.
     """
 
     def _post_create_hook_before_save(self) -> None:
         """
         Parse function requirements before saving the entity.
         """
-        try:
-            self.spec.python_version = self.spec.python_version or get_current_python_version()
-        except AttributeError:
-            pass
+        self.spec.python_version = self.spec.python_version or get_current_python_version()
         self.spec.requirements = parse_requirements(self.spec.requirements)
-
-    def export(self) -> str:
-        """
-        Export the function to the context folder.
-
-        Returns
-        -------
-        str
-            Exported filepath.
-        """
-        config = getattr(self.spec, "config", None)
-        if config is None:
-            return super().export()
-
-        if isinstance(config, BaseModel):
-            if "base64" not in type(config).model_fields or (base64 := config.model_dump().get("base64")) is None:
-                return super().export()
-            self.spec.config = config.model_copy(update={"base64": None})
-        else:
-            if (base64 := config.get("base64")) is None:
-                return super().export()
-            export_config = dict(config)
-            export_config.pop("base64")
-            self.spec.config = export_config
-        try:
-            config_pth = self._context().root / "config.yaml"
-            write_text(config_pth, decode_base64_string(base64))
-            return super().export()
-        finally:
-            self.spec.config = config
 
     def _is_inlineable_source(self, path: str) -> bool:
         return eval_py_type(path)

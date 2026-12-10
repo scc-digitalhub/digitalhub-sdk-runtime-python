@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from digitalhub.plugins import RunSpecFunction
 
-from digitalhub_runtime_python.entities.function._base.models import PythonVersion
+from digitalhub_runtime_python.entities.function._base.models import PythonVersionStr
 from digitalhub_runtime_python.entities.function.guardrail.models import ProcessingMode
 from digitalhub_runtime_python.entities.function.openinference.models import TensorSpec
 
@@ -17,7 +17,7 @@ class RunSpecBaseRun(RunSpecFunction):
     source: dict | None = None
     image: str | None = None
     base_image: str | None = None
-    python_version: PythonVersion | None = None
+    python_version: PythonVersionStr | None = None
     requirements: list[str] | str | None = None
     init_parameters: dict | None = None
 

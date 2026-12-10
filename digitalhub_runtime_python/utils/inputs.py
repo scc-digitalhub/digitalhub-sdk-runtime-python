@@ -7,7 +7,7 @@ from __future__ import annotations
 import inspect
 import typing
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Protocol
 
 from digitalhub.context.api import get_context
 from digitalhub.entities.project.crud import get_project
@@ -15,12 +15,19 @@ from digitalhub.factory.entity import entity_factory
 from digitalhub.utils.logger.logger import get_logger
 
 if typing.TYPE_CHECKING:
-    from digitalhub.plugins import ContextEntity, Project
-    from nuclio_sdk import Context, Event
+    from digitalhub.plugins import ContextEntity, Project, Run
+    from nuclio_sdk import Event
 
     from digitalhub_runtime_python.entities.run._base.entity import RunBaseRun
 
 logger = get_logger(__file__)
+
+
+class HandlerContext(Protocol):
+    """Nuclio context, with the project and run that the platform handlers set on it."""
+
+    project: Project
+    run: Run
 
 
 def get_project_(project_name: str) -> Project:
@@ -40,10 +47,12 @@ def get_run_(project_name: str) -> RunBaseRun:
     Return the run of the project context, wrapping any error in a RuntimeError.
     """
     try:
-        ctx = get_context(project_name)
+        run = get_context(project_name).run
+        if run is None:
+            raise RuntimeError(f"No run in the context of project '{project_name}'.")
         proj = get_project(project_name)
         # The project returns the class of the kind as the base type.
-        return typing.cast("RunBaseRun", proj.get_run(ctx.run.key))
+        return typing.cast("RunBaseRun", proj.get_run(run.key))
     except Exception as e:
         msg = f"Error during run collection. Exception: {e.__class__}. Error: {e.args}"
         logger.exception(msg)
@@ -68,7 +77,7 @@ def compose_inputs(
     local_execution: bool,
     func: Callable,
     project: str | Project,
-    context: Context | None = None,
+    context: HandlerContext | None = None,
     event: Event | None = None,
 ) -> dict:
     """
@@ -85,26 +94,29 @@ def compose_inputs(
         _has_context = "context" in fnc_parameters
         _has_event = "event" in fnc_parameters
 
+        # In remote executions, a function that asks for the context takes project and run from it
+        handler_context = context if _has_context and not local_execution else None
+
         # Project is reserved keyword argument
         # both in local and remote executions
         if _has_project:
-            if _has_context and not local_execution:
-                fnc_args["project"] = context.project
+            if handler_context is not None:
+                fnc_args["project"] = handler_context.project
             elif isinstance(project, str):
                 fnc_args["project"] = get_project_(project)
             else:
                 fnc_args["project"] = project
 
-        if _has_context and not local_execution:
-            project_name: str = context.project.name
+        if handler_context is not None:
+            project_name = handler_context.project.name
         elif isinstance(project, str):
             project_name = project
         else:
             project_name = project.name
 
         if _has_run:
-            if _has_context and not local_execution:
-                fnc_args["run"] = context.run
+            if handler_context is not None:
+                fnc_args["run"] = handler_context.run
             else:
                 fnc_args["run"] = get_run_(project_name)
 

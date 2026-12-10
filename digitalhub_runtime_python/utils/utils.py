@@ -32,6 +32,7 @@ def handler(outputs: list[str] | list[dict[str, str]] | None = None) -> Callable
         Decorator that handles the outputs of the function.
         """
 
+        @functools.wraps(func)
         def wrapper(*args, **kwargs) -> dict:
             """
             Wrapper that handles the outputs of the function.
@@ -50,8 +51,6 @@ def handler(outputs: list[str] | list[dict[str, str]] | None = None) -> Callable
 
             # Parse outputs based on the decorator signature
             return collect_outputs(results, outputs, project_name, run_key)
-
-        wrapper = functools.wraps(func)(wrapper)
 
         return wrapper
 

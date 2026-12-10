@@ -18,13 +18,13 @@ from digitalhub.plugins import (
 )
 
 from digitalhub_runtime_python.entities._commons.enums import Actions, EntityKinds
-from digitalhub_runtime_python.entities.function._base.spec import FunctionBaseSpec
 from digitalhub_runtime_python.entities.function.guardrail.crud import new_function_guardrail
 from digitalhub_runtime_python.entities.function.guardrail.spec import FunctionSpecGuardrail
 from digitalhub_runtime_python.entities.function.openinference.crud import new_function_openinference
 from digitalhub_runtime_python.entities.function.openinference.spec import FunctionSpecOpeninference
 from digitalhub_runtime_python.entities.function.python.crud import new_function_python
 from digitalhub_runtime_python.entities.function.python.entity import FunctionPython
+from digitalhub_runtime_python.entities.function.python.spec import FunctionSpecPython
 from digitalhub_runtime_python.entities.run._base.entity import RunBaseBuildRun
 from digitalhub_runtime_python.entities.run._base.status import RunStatusBaseBuildRun, RunStatusBaseRun
 from digitalhub_runtime_python.entities.run.guardrail_build.spec import RunSpecGuardrailRunBuild
@@ -119,7 +119,7 @@ python = ExecFamily(
     executable=BuilderDef(
         EntityKinds.FUNCTION_PYTHON,
         FunctionPython,
-        FunctionBaseSpec,
+        FunctionSpecPython,
         Status,
         base=FunctionBuilder,
         mixins=(SourceBuilderMixin,),

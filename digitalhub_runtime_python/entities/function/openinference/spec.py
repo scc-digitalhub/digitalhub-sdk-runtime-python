@@ -6,11 +6,12 @@ from __future__ import annotations
 
 from pydantic import Field
 
+from digitalhub_runtime_python.entities.function._base.models import PythonSourceCode
 from digitalhub_runtime_python.entities.function._base.spec import FunctionBaseSpec
 from digitalhub_runtime_python.entities.function.openinference.models import TensorSpec
 
 
-class FunctionSpecOpeninference(FunctionBaseSpec):
+class FunctionSpecOpeninference(FunctionBaseSpec[PythonSourceCode]):
     """
     FunctionSpecOpeninference specifications.
     """

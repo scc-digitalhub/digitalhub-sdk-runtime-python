@@ -29,7 +29,7 @@ class OutputStruct:
     OutputStruct is a class that represents the output of a function.
     """
 
-    name: str | None
+    name: str
     kind: str | None
     kwargs: dict | None = None
     log: bool = False

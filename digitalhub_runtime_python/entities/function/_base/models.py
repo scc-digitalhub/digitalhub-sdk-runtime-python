@@ -5,10 +5,10 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import ClassVar
+from typing import Annotated, ClassVar
 
 from digitalhub.plugins import HandlerSourceCode
-from pydantic import Field
+from pydantic import BeforeValidator
 
 
 class PythonVersion(Enum):
@@ -23,18 +23,13 @@ class PythonVersion(Enum):
     PYTHON3_14 = "PYTHON3_14"
 
 
-class Lang(Enum):
-    """
-    Source code language.
-    """
-
-    PYTHON = "python"
+PythonVersionStr = Annotated[str, BeforeValidator(lambda value: PythonVersion(value).value)]
 
 
 class PythonSourceCode(HandlerSourceCode):
     """Source code model for Python functions."""
 
     DEFAULT_LANG: ClassVar[str | None] = "python"
+    LANGS: ClassVar[tuple[str, ...] | None] = ("python",)
     REQUIRE_HANDLER: ClassVar[bool] = True
-    lang: Lang = Field(default=Lang.PYTHON, validate_default=True)
     init_function: str | None = None

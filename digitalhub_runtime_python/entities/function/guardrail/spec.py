@@ -4,11 +4,12 @@
 
 from __future__ import annotations
 
+from digitalhub_runtime_python.entities.function._base.models import PythonSourceCode
 from digitalhub_runtime_python.entities.function._base.spec import FunctionBaseSpec
 from digitalhub_runtime_python.entities.function.guardrail.models import ProcessingMode
 
 
-class FunctionSpecGuardrail(FunctionBaseSpec):
+class FunctionSpecGuardrail(FunctionBaseSpec[PythonSourceCode]):
     """
     FunctionSpecGuardrail specifications.
     """
