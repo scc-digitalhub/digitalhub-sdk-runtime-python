@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import shutil
 import typing
 from collections.abc import Callable
 
@@ -39,7 +40,7 @@ class RuntimePythonJob(Runtime[PythonRunSpecT]):
 
     def run(self, run: Run[PythonRunSpecT]) -> dict:
         """
-        Run function.
+        Run function, then remove the runtime directory.
         """
         logger.info("Validating task.")
         self._validate_task(run)
@@ -49,23 +50,32 @@ class RuntimePythonJob(Runtime[PythonRunSpecT]):
         project = run.project
         run_key = run.key
 
-        logger.info("Configuring execution.")
-        fnc, wrapped = self._configure_execution(spec)
+        try:
+            logger.info("Configuring execution.")
+            fnc, wrapped = self._configure_execution(spec)
 
-        logger.info("Composing function arguments.")
-        fnc_args = self._compose_args(fnc, spec, project, run.local_execution())
+            logger.info("Composing function arguments.")
+            fnc_args = self._compose_args(fnc, spec, project, run.local_execution())
 
-        logger.info("Executing run.")
-        if wrapped:
-            results: dict = self._execute(fnc, project, run_key, **fnc_args)
-        else:
-            exec_result = self._execute(fnc, **fnc_args)
-            logger.info("Collecting outputs.")
-            results = parse_outputs(exec_result, project, run_key)
+            logger.info("Executing run.")
+            if wrapped:
+                results: dict = self._execute(fnc, project, run_key, **fnc_args)
+            else:
+                exec_result = self._execute(fnc, **fnc_args)
+                logger.info("Collecting outputs.")
+                results = parse_outputs(exec_result, project, run_key)
 
-        status = build_new_status(project, results)
+            status = build_new_status(project, results)
+        finally:
+            self._cleanup()
         logger.info("Task completed, returning run status.")
         return status
+
+    def _cleanup(self) -> None:
+        """
+        Remove the runtime directory, with the function source and its bytecode.
+        """
+        shutil.rmtree(self.runtime_dir, ignore_errors=True)
 
     def _configure_execution(self, spec: PythonRunSpecT) -> tuple[Callable, bool]:
         """

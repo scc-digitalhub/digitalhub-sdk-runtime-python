@@ -4,13 +4,11 @@
 
 from __future__ import annotations
 
-import pickle
 from dataclasses import dataclass
 from typing import Any
 
 import digitalhub
 from digitalhub.context.api import get_context
-from digitalhub.entities.artifact.artifact.crud import log_artifact
 from digitalhub.entities.dataitem.table.crud import log_table
 from digitalhub.plugins import Artifact, Dataitem, EntityKey, Model, Relationship, State
 from digitalhub.utils.exceptions import EntityNotExistsError
@@ -85,7 +83,7 @@ def _save_existing_object(obj: Dataitem | Artifact | Model, run_key: str) -> Dat
 
 
 def _materialize_output(name: str, item: Any, project_name: str, run_key: str) -> Any:
-    if isinstance(item, (str, int, float, bool, bytes)):
+    if item is None or isinstance(item, (str, int, float, bool, bytes, dict, list)):
         return item
 
     if isinstance(item, (Dataitem, Artifact, Model)):
@@ -97,7 +95,9 @@ def _materialize_output(name: str, item: Any, project_name: str, run_key: str) -
         if isinstance(item, df_class):
             return log_table(project=project_name, name=name, data=item)
 
-    return _log_artifact(name, project_name, item)
+    raise TypeError(
+        f"Output '{name}' of type {type(item).__name__} is not supported: log it with log_artifact or log_model."
+    )
 
 
 def collect_outputs(
@@ -145,16 +145,6 @@ def listify_results(results: Any) -> list:
         results = [results]
 
     return results
-
-
-def _log_artifact(name: str, project_name: str, data: Any) -> Artifact:
-    """
-    Pickle a result and log it as an artifact.
-    """
-    pickle_file = f"{name}.pickle"
-    with open(pickle_file, "wb") as f:
-        f.write(pickle.dumps(data))
-    return log_artifact(project=project_name, name=name, source=pickle_file)
 
 
 def build_new_status(

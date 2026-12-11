@@ -19,9 +19,11 @@ def handler(outputs: list[str] | list[dict[str, Any]] | None = None) -> Callable
     ----------
     outputs : list[str] | list[dict[str, Any]] | None
         One declaration per result of the function, in order. A name
-        materializes the result under that name; a dict with ``name``,
-        ``kind`` and optional ``spec_kwargs`` logs it as an entity of
-        that kind. Results without a declaration are named ``output_<idx>``.
+        materializes the result under that name: scalars, dicts, lists and
+        None go to the run results, entities and dataframes to its outputs,
+        any other type raises TypeError. A dict with ``name``, ``kind`` and
+        optional ``spec_kwargs`` logs the result as an entity of that kind.
+        Results without a declaration are named ``output_<idx>``.
 
     Returns
     -------

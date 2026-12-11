@@ -32,9 +32,16 @@ def test_build_new_status_includes_context_registered_entities(monkeypatch) -> N
     get_context.assert_called_once_with("project")
 
 
-def test_a_failing_artifact_log_raises_unchanged(monkeypatch, tmp_path) -> None:
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(outputs_module, "log_artifact", Mock(side_effect=OSError("disk full")))
+def test_dicts_lists_and_none_are_results() -> None:
+    objects = outputs_module.collect_outputs([{"acc": 0.9}, [1, 2], None], ["d", "l", "n"], "project", "run-key")
 
-    with pytest.raises(OSError, match="disk full"):
+    assert objects == {"d": {"acc": 0.9}, "l": [1, 2], "n": None}
+
+
+def test_an_unsupported_output_raises_without_writing_files(monkeypatch, tmp_path) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(TypeError, match="Output 'model' of type object"):
         outputs_module.collect_outputs([object()], ["model"], "project", "run-key")
+
+    assert list(tmp_path.iterdir()) == []

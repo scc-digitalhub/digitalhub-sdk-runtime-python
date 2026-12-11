@@ -16,7 +16,7 @@ from digitalhub_runtime_python.runtimes.runtime import RuntimePythonJob
     ],
 )
 def test_a_local_job_names_its_results_without_warnings(monkeypatch, tmp_path, code, results) -> None:
-    monkeypatch.setattr(RuntimePythonJob, "_working_dir", Mock(return_value=tmp_path))
+    monkeypatch.setattr(RuntimePythonJob, "_working_dir", Mock(return_value=tmp_path / "runtime_python"))
     monkeypatch.setattr(RuntimePythonJob, "_validate_task", Mock(return_value="job"))
     monkeypatch.setattr(outputs_module, "get_context", Mock(return_value=SimpleNamespace(logged={})))
     warning = Mock()
@@ -28,3 +28,18 @@ def test_a_local_job_names_its_results_without_warnings(monkeypatch, tmp_path, c
 
     assert status["results"] == results
     warning.assert_not_called()
+    assert not (tmp_path / "runtime_python").exists()
+
+
+def test_a_failing_local_job_removes_its_runtime_directory(monkeypatch, tmp_path) -> None:
+    runtime_dir = tmp_path / "runtime_python"
+    monkeypatch.setattr(RuntimePythonJob, "_working_dir", Mock(return_value=runtime_dir))
+    monkeypatch.setattr(RuntimePythonJob, "_validate_task", Mock(return_value="job"))
+    code = "def f():\n    raise ValueError('boom')\n"
+    spec = SimpleNamespace(source={"base64": encode_string(code), "handler": "f"}, inputs=None, parameters=None)
+    run = SimpleNamespace(spec=spec, project="project", key="run-key", local_execution=lambda: True)
+
+    with pytest.raises(RuntimeError, match="boom"):
+        RuntimePythonJob("project").run(run)
+
+    assert not runtime_dir.exists()
