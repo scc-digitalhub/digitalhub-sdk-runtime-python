@@ -97,8 +97,9 @@ def test_task_specs_validate_action_fields():
     assert serve.replicas == 2
     assert serve.service_type == "NodePort"
 
+    assert build_spec(TaskSpecServe, function="function", replicas=0).replicas == 0
     with pytest.raises(ValidationError):
-        build_spec(TaskSpecServe, function="function", replicas=0)
+        build_spec(TaskSpecServe, function="function", replicas=-1)
 
 
 def test_task_and_run_parameters_are_not_interchangeable():

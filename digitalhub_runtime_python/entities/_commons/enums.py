@@ -31,11 +31,3 @@ class EntityKinds(Enum):
     TASK_GUARDRAIL_SERVE = "guardrail+serve"
     RUN_GUARDRAIL_BUILD = "guardrail+build:run"
     RUN_GUARDRAIL_SERVE = "guardrail+serve:run"
-
-
-class Actions(Enum):
-    """
-    Task actions.
-    """
-
-    JOB = "job"

@@ -13,7 +13,7 @@ from digitalhub.plugins import (
     TaskSpecFunction,
 )
 
-from digitalhub_runtime_python.entities._commons.enums import Actions, EntityKinds
+from digitalhub_runtime_python.entities._commons.enums import EntityKinds
 from digitalhub_runtime_python.entities.function.guardrail.spec import FunctionSpecGuardrail
 from digitalhub_runtime_python.entities.function.openinference.spec import FunctionSpecOpeninference
 from digitalhub_runtime_python.entities.function.python.entity import FunctionPython
@@ -95,7 +95,7 @@ python = ExecFamily(
         EntityKinds.FUNCTION_PYTHON, FunctionSpecPython, entity=FunctionPython, mixins=(SourceBuilderMixin,)
     ),
     actions={
-        Actions.JOB: Action(
+        ExecutableActions.JOB: Action(
             task=TaskDef(EntityKinds.TASK_PYTHON_JOB, TaskSpecFunction),
             run=RunDef(
                 EntityKinds.RUN_PYTHON_JOB, RunSpecPythonRunJob, entity=RunPythonRunJob, status=RunStatusBaseRun

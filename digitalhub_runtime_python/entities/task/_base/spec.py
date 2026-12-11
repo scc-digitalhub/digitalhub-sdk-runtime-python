@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 from digitalhub.plugins import BuildSpecMixin, ServeSpecMixin, TaskSpecFunction
-from pydantic import Field
 
 
 class TaskSpecBuild(TaskSpecFunction, BuildSpecMixin):
@@ -14,5 +13,3 @@ class TaskSpecBuild(TaskSpecFunction, BuildSpecMixin):
 
 class TaskSpecServe(TaskSpecFunction, ServeSpecMixin):
     """Shared serve-task specification."""
-
-    replicas: int | None = Field(default=None, ge=1)
