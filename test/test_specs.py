@@ -3,8 +3,9 @@ from unittest.mock import Mock
 
 import digitalhub.entities._mixin.source.entity as source_entity_module
 import pytest
+from digitalhub.factory.entity import entity_factory
 from digitalhub.factory.registry import registry
-from digitalhub.plugins import Function, build_spec
+from digitalhub.plugins import BuildRun, EntityIORunMixin, Function, ServeRun, build_spec
 from pydantic import ValidationError
 
 from digitalhub_runtime_python.entities._commons.enums import EntityKinds
@@ -176,3 +177,17 @@ def test_build_run_status_declares_what_core_writes_after_the_build(kind) -> Non
     status_cls = registry.get_entity_builder(kind.value).ENTITY_STATUS_CLASS
 
     assert {"outputs", "build"} <= set(status_cls.model_fields)
+
+
+@pytest.mark.parametrize(
+    ("kind", "run_cls"),
+    [(EntityKinds.RUN_OPENINFERENCE_BUILD, BuildRun), (EntityKinds.RUN_OPENINFERENCE_SERVE, ServeRun)],
+)
+def test_openinference_runs_have_tensor_inputs_and_no_entity_inputs(kind, run_cls) -> None:
+    spec = {"task": "openinference+serve://p/f:i", "function": "openinference://p/f:i", "inputs": [{"name": "x"}]}
+
+    run = entity_factory.build_entity_from_dict({"kind": kind.value, "project": "p", "id": "i", "spec": spec})
+
+    assert isinstance(run, run_cls)
+    assert run.spec.inputs[0].name == "x"
+    assert not isinstance(run, EntityIORunMixin)

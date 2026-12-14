@@ -11,6 +11,20 @@ from typing import Any
 from digitalhub_runtime_python.utils.outputs import collect_outputs
 
 
+class Handler:
+    """
+    Function decorated by ``handler``: called with the project name and the run key first, it collects its outputs.
+    """
+
+    def __init__(self, func: Callable, outputs: list[str] | list[dict[str, Any]]) -> None:
+        functools.update_wrapper(self, func)
+        self.func = func
+        self.outputs = outputs
+
+    def __call__(self, project_name: str, run_key: str, *args, **kwargs) -> dict:
+        return collect_outputs(self.func(*args, **kwargs), self.outputs, project_name, run_key)
+
+
 def handler(outputs: list[str] | list[dict[str, Any]] | None = None) -> Callable:
     """
     Decorator that handles the outputs of the function.
@@ -28,18 +42,10 @@ def handler(outputs: list[str] | list[dict[str, Any]] | None = None) -> Callable
     Returns
     -------
     Callable
-        Decorated function.
+        Decorator.
     """
-    if outputs is None:
-        outputs = []
 
-    def decorator(func: Callable) -> Callable:
-        @functools.wraps(func)
-        def wrapper(*args, **kwargs) -> dict:
-            project_name, run_key = args[0], args[1]
-            results = func(*args[2:], **kwargs)
-            return collect_outputs(results, outputs, project_name, run_key)
-
-        return wrapper
+    def decorator(func: Callable) -> Handler:
+        return Handler(func, outputs or [])
 
     return decorator

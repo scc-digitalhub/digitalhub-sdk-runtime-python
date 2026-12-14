@@ -4,10 +4,12 @@
 
 from digitalhub.plugins import (
     Action,
+    BuildRun,
     ExecFamily,
     ExecutableActions,
     FunctionDef,
     RunDef,
+    ServeRun,
     SourceBuilderMixin,
     TaskDef,
     TaskSpecFunction,
@@ -74,7 +76,7 @@ openinference = ExecFamily(
             run=RunDef(
                 EntityKinds.RUN_OPENINFERENCE_BUILD,
                 RunSpecOpeninferenceRunBuild,
-                entity=RunBaseBuildRun,
+                entity=BuildRun,
                 status=RunStatusBaseBuildRun,
             ),
         ),
@@ -83,7 +85,7 @@ openinference = ExecFamily(
             run=RunDef(
                 EntityKinds.RUN_OPENINFERENCE_SERVE,
                 RunSpecOpeninferenceRunServe,
-                entity=RunPythonRunServe,
+                entity=ServeRun,
                 status=RunStatusBaseRun,
             ),
         ),
