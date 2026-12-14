@@ -6,7 +6,8 @@ from __future__ import annotations
 
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, Field
+from digitalhub.plugins import SectionModel
+from pydantic import Field
 
 
 class TensorDatatype(Enum):
@@ -29,12 +30,10 @@ class TensorDatatype(Enum):
     FP64 = "FP64"
 
 
-class TensorSpec(BaseModel):
+class TensorSpec(SectionModel):
     """
     Tensor input or output specification.
     """
-
-    model_config = ConfigDict(use_enum_values=True)
 
     name: str | None = None
     "Tensor name."
