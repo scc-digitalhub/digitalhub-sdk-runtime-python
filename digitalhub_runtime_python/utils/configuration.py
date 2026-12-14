@@ -7,9 +7,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from digitalhub.plugins import fetch_source
-from digitalhub.utils.generic_utils import decode_base64_string, import_function
-from digitalhub.utils.uri_utils import has_local_scheme
+from digitalhub.plugins import decode_base64_string, fetch_source, has_local_scheme, import_function
 
 DEFAULT_PY_FILE = "main.py"
 DEFAULT_SERVERLESS_PATH = Path("/shared")

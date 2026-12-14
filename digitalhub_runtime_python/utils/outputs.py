@@ -8,11 +8,18 @@ from dataclasses import dataclass
 from typing import Any
 
 import digitalhub
-from digitalhub.context.api import get_context
-from digitalhub.entities.dataitem.table.crud import log_table
-from digitalhub.plugins import Artifact, Dataitem, EntityKey, Model, Relationship, State
-from digitalhub.utils.exceptions import EntityNotExistsError
-from digitalhub.utils.logger.logger import get_logger
+from digitalhub import log_table
+from digitalhub.plugins import (
+    Artifact,
+    Dataitem,
+    EntityKey,
+    EntityNotExistsError,
+    Model,
+    Relationship,
+    State,
+    get_context,
+    get_logger,
+)
 
 logger = get_logger(__file__)
 
@@ -89,7 +96,7 @@ def _materialize_output(name: str, item: Any, project_name: str, run_key: str) -
     if isinstance(item, (Dataitem, Artifact, Model)):
         return _save_existing_object(item, run_key)
 
-    from digitalhub.stores.readers.data.api import get_supported_dataframes
+    from digitalhub.plugins import get_supported_dataframes
 
     for df_class in get_supported_dataframes():
         if isinstance(item, df_class):

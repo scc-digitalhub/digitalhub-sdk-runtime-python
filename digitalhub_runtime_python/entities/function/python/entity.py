@@ -6,8 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from digitalhub.plugins import ExecutableBuildMixin, Function, SourceEntityMixin, parse_requirements
-from digitalhub.utils.file_utils import eval_py_type
+from digitalhub.plugins import ExecutableBuildMixin, Function, SourceEntityMixin, eval_py_type, parse_requirements
 from typing_extensions import TypeVar
 
 from digitalhub_runtime_python.entities.function._base.spec import FunctionBaseSpec

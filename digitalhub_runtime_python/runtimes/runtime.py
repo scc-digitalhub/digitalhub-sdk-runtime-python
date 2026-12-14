@@ -8,8 +8,7 @@ import shutil
 import typing
 from collections.abc import Callable
 
-from digitalhub.plugins import Runtime
-from digitalhub.utils.logger.logger import get_logger
+from digitalhub.plugins import Runtime, get_logger
 from typing_extensions import TypeVar
 
 from digitalhub_runtime_python.utils.configuration import import_function_from_source

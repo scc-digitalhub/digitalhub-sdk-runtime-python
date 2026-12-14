@@ -9,9 +9,8 @@ import typing
 from collections.abc import Callable
 from typing import Any, Protocol
 
-from digitalhub.context.api import get_context
-from digitalhub.entities.project.crud import get_project
-from digitalhub.factory.entity import entity_factory
+from digitalhub import get_project
+from digitalhub.plugins import entity_factory, get_context
 
 if typing.TYPE_CHECKING:
     from digitalhub.plugins import Project, Run
