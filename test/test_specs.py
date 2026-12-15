@@ -191,3 +191,45 @@ def test_openinference_runs_have_tensor_inputs_and_no_entity_inputs(kind, run_cl
     assert isinstance(run, run_cls)
     assert run.spec.inputs[0].name == "x"
     assert not isinstance(run, EntityIORunMixin)
+
+
+def test_a_local_python_job_is_created_with_the_spec_core_builds_for_remote_runs(monkeypatch) -> None:
+    import digitalhub.entities._processors.context.crud as crud_module
+    from digitalhub.entities.task._base.processor import TaskProcessor
+
+    client = Mock()
+    client.post.side_effect = lambda path, payload: payload
+    monkeypatch.setattr(crud_module, "resolve_client", Mock(return_value=client))
+    source = {"source": "main.py", "handler": "main", "lang": "python", "base64": "cHJpbnQoMSk="}
+    function = entity_factory.build_entity_from_dict(
+        {
+            "project": "p",
+            "kind": "python",
+            "name": "fn",
+            "id": "fn-id",
+            "metadata": {"project": "p"},
+            "spec": {"python_version": "PYTHON3_10", "source": source},
+            "status": {},
+        },
+        entity_type="function",
+    )
+    task = entity_factory.build_entity_from_dict(
+        {
+            "project": "p",
+            "kind": "python+job",
+            "id": "task-id",
+            "metadata": {"project": "p"},
+            "spec": {"function": "python://p/fn:fn-id", "envs": [{"name": "A", "value": "1"}]},
+            "status": {},
+        },
+        entity_type="task",
+    )
+
+    TaskProcessor().build_run(task, "python+job:run", executable=function, local_execution=True, parameters={"x": 1})
+
+    spec = client.post.call_args.kwargs["payload"]["spec"]
+    assert spec["source"] == source
+    assert spec["python_version"] == "PYTHON3_10"
+    assert spec["envs"] == [{"name": "A", "value": "1"}]
+    assert spec["parameters"] == {"x": 1}
+    assert spec["local_execution"] is True
